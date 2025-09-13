@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Камера</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+</head>
+<body style="text-align: center; font-family: sans-serif;">
+  <h1>🤖 AI Камера</h1>
+  <video id="video" width="640" height="480" autoplay></video>
+  <p id="status">Загрузка модели...</p>
+  <audio id="beep" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+  <script>
+    const video = document.getElementById('video');
+    const statusEl = document.getElementById('status');
+    const beep = document.getElementById('beep');
+    let model;
+
+    // Включаем камеру
+    async function initCamera() {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+    }
+
+    // Загружаем модель
+    async function initAI() {
+      model = await cocoSsd.load();
+      statusEl.innerText = "Модель загружена ✅";
+      detectFrame();
+    }
+
+    // Обработка кадров
+    async function detectFrame() {
+      const predictions = await model.detect(video);
+      if (predictions.length > 0) {
+        statusEl.innerText = "Обнаружен объект: " + predictions[0].class;
+        beep.play();
+      } else {
+        statusEl.innerText = "Ничего нет...";
+      }
+      requestAnimationFrame(detectFrame);
+    }
+
+    initCamera();
+    initAI();
+  </script>
+</body>
+</html>
